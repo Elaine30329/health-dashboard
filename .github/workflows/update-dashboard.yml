@@ -1,0 +1,81 @@
+name: Update encrypted health dashboard
+
+on:
+  schedule:
+    # 09:00 Asia/Shanghai
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-health-dashboard
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r scripts/requirements.txt
+
+      - name: Restore private credentials and avatars
+        env:
+          TOKEN_JSON: ${{ secrets.MI_FITNESS_TOKEN }}
+          PASSPHRASE: ${{ secrets.DASHBOARD_PASSPHRASE }}
+          AVATAR_SELF_B64: ${{ secrets.AVATAR_SELF_B64 }}
+          AVATAR_RELATIVE_B64: ${{ secrets.AVATAR_RELATIVE_B64 }}
+        run: |
+          umask 077
+          printf '%s' "$TOKEN_JSON" > "$RUNNER_TEMP/mi_fitness_token.json"
+          printf '%s' "$PASSPHRASE" > "$RUNNER_TEMP/dashboard_passphrase.txt"
+          mkdir -p avatars
+          printf '%s' "$AVATAR_SELF_B64" | base64 --decode > avatars/self.webp
+          printf '%s' "$AVATAR_RELATIVE_B64" | base64 --decode > avatars/relative.webp
+          chmod 600 "$RUNNER_TEMP/mi_fitness_token.json" "$RUNNER_TEMP/dashboard_passphrase.txt" \
+            avatars/self.webp avatars/relative.webp
+
+      - name: Fetch both people's health data
+        env:
+          MI_FITNESS_TOKEN: ${{ runner.temp }}/mi_fitness_token.json
+          SELF_NAME: ${{ secrets.SELF_NAME }}
+          RELATIVE_NAME: ${{ secrets.RELATIVE_NAME }}
+        run: |
+          python scripts/mi_health.py fetch-both --days 30 --quiet \
+            --self-name "$SELF_NAME" --relative-name "$RELATIVE_NAME" \
+            --json exports/health_both.json
+
+      - name: Build the encrypted dashboard
+        run: |
+          python scripts/build_dashboard.py \
+            --data exports/health_both.json \
+            --template scripts/dashboard_template.html \
+            --out index.html \
+            --avatar-dir avatars \
+            --passphrase-file "$RUNNER_TEMP/dashboard_passphrase.txt"
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "No encrypted dashboard changes to publish."
+          else
+            git commit -m "Update encrypted health dashboard $(date -u '+%Y-%m-%d %H:%M UTC')"
+            git push
+          fi

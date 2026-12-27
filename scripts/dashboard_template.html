@@ -1,0 +1,1840 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>健康小站</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fff7fb;
+    --blob-pink: rgba(255, 153, 191, .28);
+    --blob-lav: rgba(190, 170, 255, .20);
+    --blob-mint: rgba(126, 224, 207, .17);
+    --card: #ffffff;
+    --card-2: #fffafd;
+    --soft: #fff0f6;
+    --chip: #ffe4ef;
+    --text: #4a3345;
+    --muted: #8b6c80;
+    --border: rgba(224, 158, 190, .28);
+    --grid: rgba(209, 151, 182, .16);
+    --accent: #ff6f9c;
+    --accent-deep: #c44f7d;
+    --accent-soft: #ffe2ec;
+    --steps: #57ccb8;
+    --sleep: #a18eff;
+    --hr: #ff8b7a;
+    --hr-band: rgba(255, 139, 122, .16);
+    --deep: #8a7cf0;
+    --light: #c3b7ff;
+    --rem: #72d7d9;
+    --awake: #ffd166;
+    --shadow: 0 18px 46px rgba(255, 154, 190, .15);
+    --mascot-bg: linear-gradient(135deg, #ffe7f1, #e9e2ff);
+    --deco-heart: rgba(255, 155, 190, .18);
+    --deco-star: rgba(255, 204, 111, .22);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #211628;
+      --blob-pink: rgba(255, 143, 179, .17);
+      --blob-lav: rgba(179, 162, 255, .14);
+      --blob-mint: rgba(128, 226, 208, .10);
+      --card: #2e1e35;
+      --card-2: #33213a;
+      --soft: #39253f;
+      --chip: #472e52;
+      --text: #ffedf7;
+      --muted: #caa9c1;
+      --border: rgba(255, 202, 232, .14);
+      --grid: rgba(255, 201, 231, .12);
+      --accent: #ff92b7;
+      --accent-deep: #ffa3c6;
+      --accent-soft: #4b2d50;
+      --steps: #79e0cf;
+      --sleep: #b9a8ff;
+      --hr: #ff9f93;
+      --hr-band: rgba(255, 159, 147, .18);
+      --deep: #9b8cff;
+      --light: #d1c7ff;
+      --rem: #86e3e4;
+      --awake: #ffd982;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .28);
+      --mascot-bg: linear-gradient(135deg, #4a2a4e, #3a2a58);
+      --deco-heart: rgba(255, 155, 190, .12);
+      --deco-star: rgba(255, 207, 130, .14);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Nunito",
+      "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(900px 520px at 0% -10%, var(--blob-pink), transparent 70%),
+      radial-gradient(900px 520px at 100% 0%, var(--blob-lav), transparent 70%),
+      radial-gradient(900px 520px at 50% 120%, var(--blob-mint), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 22px 16px 48px; }
+  .wrap, .lock { position: relative; z-index: 1; }
+  body::before,
+  body::after {
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    line-height: 1;
+  }
+  body::before {
+    content: "♡";
+    top: 5%;
+    right: -22px;
+    color: var(--deco-heart);
+    font-size: 150px;
+    transform: rotate(14deg);
+  }
+  body::after {
+    content: "✦";
+    bottom: 7%;
+    left: -18px;
+    color: var(--deco-star);
+    font-size: 120px;
+  }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .hero-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .mascot-wrap {
+    flex: none;
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 21px;
+    background: var(--mascot-bg);
+    box-shadow: 0 10px 24px rgba(255, 154, 190, .20);
+  }
+  .mascot { width: 48px; height: 48px; display: block; }
+  .hero-copy { min-width: 0; }
+  .eyebrow {
+    margin: 0;
+    color: var(--accent-deep);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: .08em;
+  }
+  .hero h1 {
+    margin: 4px 0 6px;
+    font-size: clamp(28px, 6vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -.035em;
+  }
+  .hero h1::after,
+  .lock-card h1::after {
+    content: " ♡";
+    color: var(--accent);
+    font-size: .52em;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .ghost {
+    flex: none;
+    border: 1px solid var(--accent-soft);
+    background: var(--card);
+    color: var(--accent-deep);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 5px 16px rgba(255, 154, 190, .12);
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0 14px;
+  }
+  .toolbar-label { color: var(--muted); font-size: 13px; }
+  .segmented {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--chip);
+    border-radius: 999px;
+  }
+  .range-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .range-btn.active {
+    background: var(--card);
+    color: var(--accent-deep);
+    box-shadow: inset 0 0 0 1px var(--accent-soft), 0 2px 8px rgba(255, 111, 156, .12);
+  }
+
+  .section-caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 4px 2px 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .section-caption span { font-size: 11px; }
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .person-card {
+    appearance: none;
+    text-align: left;
+    font: inherit;
+    color: var(--text);
+    background: linear-gradient(180deg, var(--card), var(--card-2));
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 13px 15px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .person-card:hover { border-color: var(--accent); }
+  .person-card.active {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, var(--card), var(--accent-soft));
+    box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+  }
+  .person-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .person-identity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .person-avatar {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    font-size: 15px;
+  }
+  .person-name {
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .person-badge {
+    flex: none;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .person-metric { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .person-metric small { color: var(--muted); font-size: 10px; white-space: nowrap; }
+  .person-metric b { font-size: 16px; font-weight: 720; white-space: nowrap; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .summary-card {
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 15px 16px;
+    background: linear-gradient(180deg, var(--card), var(--card-2));
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+  }
+  .summary-label { color: var(--muted); font-size: 12px; }
+  .summary-value {
+    font-size: clamp(22px, 5vw, 30px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -.03em;
+  }
+  .summary-unit { margin-left: 4px; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .summary-caption { color: var(--muted); font-size: 11px; line-height: 1.4; }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .panel {
+    margin-top: 12px;
+    padding: 16px;
+    background: linear-gradient(180deg, var(--card), var(--card-2));
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+  }
+  .charts-grid .panel { margin-top: 0; }
+  .charts-grid .panel.wide { grid-column: 1 / -1; }
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .panel h2 { margin: 0; font-size: 15px; letter-spacing: -.01em; }
+  .panel-note { color: var(--muted); font-size: 11px; }
+  .chart { min-height: 150px; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .empty {
+    display: grid;
+    place-items: center;
+    min-height: 150px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .axis-text { fill: var(--muted); font-size: 16px; font-family: inherit; }
+  .grid-line { stroke: var(--grid); stroke-width: 1; }
+  .missing-mark { stroke: var(--muted); stroke-width: 2; opacity: .28; stroke-linecap: round; }
+  .bar { transition: opacity .2s ease; }
+  .bar.steps { fill: var(--steps); }
+  .bar.sleep { fill: var(--sleep); }
+  .hr-band { fill: var(--hr-band); }
+  .hr-line { fill: none; stroke: var(--hr); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .hr-dot { fill: var(--card); stroke: var(--hr); stroke-width: 2.5; }
+
+  .stage-layout {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    flex-wrap: wrap;
+    padding: 8px 0 4px;
+  }
+  .donut {
+    width: 164px;
+    height: 164px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--chip);
+  }
+  .donut-hole {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .legend { flex: 1; min-width: 190px; display: grid; gap: 9px; }
+  .legend-row {
+    display: grid;
+    grid-template-columns: 10px 1fr auto;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    padding: 7px 10px;
+    border-radius: 15px;
+    background: var(--soft);
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
+  .legend-value { color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; }
+
+  .daily-list { display: grid; }
+  details.day { border-top: 1px solid var(--border); }
+  details.day:first-child { border-top: 0; }
+  details.day summary {
+    list-style: none;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 11px 0;
+  }
+  details.day summary::-webkit-details-marker { display: none; }
+  .day-date { font-size: 13px; font-weight: 650; }
+  .day-date small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 400; }
+  .mini { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mini b { font-size: 13px; font-weight: 650; white-space: nowrap; }
+  .mini small { color: var(--muted); font-size: 10px; }
+  .day-detail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 2px 0 14px;
+  }
+  .detail-box {
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: var(--soft);
+  }
+  .detail-box h3 { margin: 0 0 5px; color: var(--muted); font-size: 11px; font-weight: 600; }
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 12px; line-height: 1.5; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { text-align: right; }
+
+  .footer { margin-top: 18px; color: var(--muted); font-size: 12px; line-height: 1.75; }
+  .footer p { margin: 4px 0; }
+  .footer-love { color: var(--accent-deep); }
+
+  .lock {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  .lock-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 34px 24px 26px;
+    text-align: center;
+    background: linear-gradient(180deg, var(--card), var(--card-2));
+    border: 1px solid var(--border);
+    border-radius: 32px;
+    box-shadow: var(--shadow);
+  }
+  .lock-badge {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
+    display: grid;
+    place-items: center;
+    border-radius: 24px;
+    background: var(--mascot-bg);
+    box-shadow: 0 10px 24px rgba(255, 154, 190, .20);
+  }
+  .lock-mascot { width: 52px; height: 52px; display: block; }
+  .lock-card h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -.03em; }
+  .lock-desc { margin: 0 auto 22px; max-width: 310px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  #unlockForm { display: grid; gap: 10px; }
+  #passphrase {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--soft);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+  }
+  #passphrase:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #unlockButton {
+    width: 100%;
+    padding: 13px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ef5f90, #b18fff);
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  #unlockButton:disabled { opacity: .65; cursor: default; }
+  .error { margin: 14px 0 0; color: #ef4444; font-size: 12px; line-height: 1.6; }
+  .lock-foot { margin: 18px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 16px 12px 40px; }
+    .mascot-wrap { width: 50px; height: 50px; border-radius: 18px; }
+    .mascot { width: 42px; height: 42px; }
+    .hero-main { gap: 10px; }
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .charts-grid { grid-template-columns: 1fr; }
+    .charts-grid .panel.wide { grid-column: auto; }
+    .day-detail { grid-template-columns: 1fr; }
+    .chart { min-height: 130px; }
+    .stage-layout { gap: 18px; }
+  }
+  @media (max-width: 380px) {
+    .summary-card { padding: 13px 13px; min-height: 104px; }
+    .summary-value { font-size: 22px; }
+    .person-card { padding: 10px; gap: 6px 8px; }
+    .person-name { font-size: 13px; }
+    .person-metric b { font-size: 14px; }
+    details.day summary { gap: 5px; }
+    .mini b { font-size: 12px; }
+    .day-date { font-size: 12px; }
+  }
+</style>
+<style id="winter-doodle-theme">
+  @font-face {
+    font-family: "Winter Hand";
+    src: url("./fonts/winter-hand.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: light;
+    --ink: #3f3a3b;
+    --ink-soft: rgba(63, 58, 59, .62);
+    --ink-line: rgba(63, 58, 59, .28);
+    --paper: #fffdf8;
+    --paper-2: #fff7e9;
+    --bg: #fffdf8;
+    --card: #fffdf9;
+    --card-2: #fffaf1;
+    --soft: #faf1e3;
+    --chip: #f4e7d2;
+    --text: #3f3a3b;
+    --muted: #8b7d77;
+    --border: rgba(63, 58, 59, .28);
+    --grid: rgba(63, 58, 59, .15);
+    --accent: #8ab4e7;
+    --accent-deep: #3f6b98;
+    --accent-soft: #e8f3ff;
+    --steps: #88b7e9;
+    --sleep: #b7a7e8;
+    --hr: #e5a098;
+    --hr-band: rgba(229, 160, 152, .18);
+    --deep: #9b86d8;
+    --light: #cbbcf0;
+    --rem: #8bccd2;
+    --awake: #f0c36a;
+    --highlight: #f3c95d;
+    --mint: #a9c7a2;
+    --shadow: 4px 5px 0 rgba(63, 58, 59, .11);
+  }
+
+  body[data-theme="ice"] {
+    --bg: #f5fbff;
+    --card: #ffffff;
+    --card-2: #f2faff;
+    --soft: #edf6ff;
+    --chip: #dcedff;
+    --muted: #7f8b9a;
+    --accent: #7fb2ea;
+    --accent-deep: #3a6897;
+    --accent-soft: #e0f0ff;
+    --steps: #86b8ee;
+    --sleep: #b9a7ed;
+    --hr: #e7a299;
+    --hr-band: rgba(231, 162, 153, .18);
+    --deep: #9b86d8;
+    --light: #c9baf0;
+    --rem: #8fcbd2;
+    --awake: #f1c46c;
+    --shadow: 4px 5px 0 rgba(60, 80, 105, .12);
+  }
+
+  body[data-theme="sun"] {
+    --bg: #fffaf0;
+    --card: #fffef9;
+    --card-2: #fff7e5;
+    --soft: #fff2db;
+    --chip: #ffe8c0;
+    --muted: #8d8172;
+    --accent: #e3ae55;
+    --accent-deep: #91651e;
+    --accent-soft: #fff0cf;
+    --steps: #e6b868;
+    --sleep: #b5a6e6;
+    --hr: #e7a099;
+    --hr-band: rgba(231, 160, 153, .18);
+    --deep: #9b86d8;
+    --light: #c7b7f0;
+    --rem: #8fcbd2;
+    --awake: #f2c56a;
+    --shadow: 4px 5px 0 rgba(105, 80, 40, .13);
+  }
+
+  body {
+    font-family: "Winter Hand", "LXGW WenKai", "MiSans", "Noto Sans CJK SC",
+      "PingFang SC", sans-serif;
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(rgba(63, 58, 59, .055) 1px, transparent 1.3px),
+      radial-gradient(900px 600px at 0% -10%, rgba(207, 230, 255, .55), transparent 70%),
+      radial-gradient(900px 600px at 100% 0%, rgba(255, 232, 180, .35), transparent 70%);
+    background-size: 24px 24px, auto, auto;
+    background-repeat: repeat, no-repeat, no-repeat;
+  }
+
+  body[data-theme="ice"] {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(rgba(255, 255, 255, .95) 1px, transparent 1.4px),
+      radial-gradient(circle at 18% 20%, rgba(255, 255, 255, .95) 0 2px, transparent 3px),
+      radial-gradient(circle at 78% 14%, rgba(255, 255, 255, .8) 0 1px, transparent 2px),
+      radial-gradient(900px 600px at 0% -10%, rgba(180, 220, 255, .65), transparent 70%),
+      radial-gradient(900px 600px at 100% 0%, rgba(210, 238, 255, .5), transparent 70%);
+    background-size: 28px 28px, 180px 170px, 220px 200px, auto, auto;
+    background-repeat: repeat, repeat, repeat, no-repeat, no-repeat;
+  }
+
+  body[data-theme="sun"] {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(rgba(243, 201, 93, .16) 1px, transparent 1.4px),
+      radial-gradient(circle at 18% 22%, rgba(255, 255, 255, .9) 0 2px, transparent 3px),
+      radial-gradient(circle at 76% 36%, rgba(243, 201, 93, .30) 0 2px, transparent 3px),
+      radial-gradient(900px 600px at 0% -10%, rgba(255, 227, 166, .65), transparent 70%),
+      radial-gradient(900px 600px at 100% 0%, rgba(213, 235, 255, .5), transparent 70%);
+    background-size: 30px 30px, 180px 170px, 230px 210px, auto, auto;
+    background-repeat: repeat, repeat, repeat, no-repeat, no-repeat;
+  }
+
+  body::before,
+  body::after {
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    line-height: 1;
+    font-family: "Winter Hand", serif;
+  }
+  body::before {
+    content: "✦";
+    top: 4%;
+    right: -10px;
+    font-size: 120px;
+    color: var(--accent);
+    opacity: .16;
+    transform: rotate(12deg);
+  }
+  body::after {
+    content: "❄";
+    bottom: 6%;
+    left: -14px;
+    font-size: 118px;
+    color: var(--highlight);
+    opacity: .20;
+    transform: rotate(-8deg);
+  }
+  body[data-theme="ice"]::before { content: "❄"; color: var(--accent); }
+  body[data-theme="ice"]::after { content: "✦"; color: var(--highlight); }
+  body[data-theme="sun"]::before { content: "✦"; color: var(--accent); }
+  body[data-theme="sun"]::after { content: "✧"; color: var(--accent); }
+
+  .hero { align-items: center; }
+  .hero-avatar-wrap {
+    flex: none;
+    width: 74px;
+    height: 74px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--ink-line);
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: 3px 4px 0 rgba(63, 58, 59, .12);
+    transform: rotate(-2deg);
+    animation: avatar-bob 6s ease-in-out infinite;
+  }
+  .hero-avatar {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .hero-avatar-fallback {
+    font-size: 30px;
+    color: var(--accent-deep);
+  }
+  @keyframes avatar-bob {
+    0%, 100% { transform: rotate(-2deg) translateY(0); }
+    50% { transform: rotate(0deg) translateY(-3px); }
+  }
+  .hero h1::after,
+  .lock-card h1::after {
+    content: " ✦";
+    color: var(--accent);
+  }
+  .ghost {
+    border: 2px solid var(--ink-line);
+    background: var(--card);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 2px 3px 0 rgba(63, 58, 59, .12);
+  }
+  .segmented {
+    background: var(--paper);
+    border: 2px solid var(--ink-line);
+  }
+  .range-btn { color: var(--muted); }
+  .range-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    box-shadow: inset 0 0 0 1px var(--ink-line);
+    font-weight: 600;
+  }
+  .section-caption { font-weight: 600; }
+
+  .panel,
+  .summary-card,
+  .person-card,
+  .lock-card {
+    border: 2px solid var(--ink-line);
+    box-shadow: var(--shadow);
+  }
+  .panel {
+    border-radius: 22px 26px 20px 24px;
+  }
+  .summary-card {
+    border-radius: 22px 25px 21px 24px;
+  }
+  .panel h2::before,
+  .summary-label::before {
+    content: "✦";
+    color: var(--accent);
+    margin-right: 5px;
+    font-size: .82em;
+    vertical-align: .08em;
+  }
+  .summary-value { font-weight: 700; }
+
+  .person-card {
+    position: relative;
+    border-radius: 20px 24px 22px 26px;
+    color: var(--ink);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .person-card::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 20px;
+    width: 48px;
+    height: 14px;
+    background: var(--tape, rgba(243, 201, 93, .65));
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(63, 58, 59, .12);
+    transform: rotate(-4deg);
+    pointer-events: none;
+  }
+  .person-card.theme-ice {
+    --tape: rgba(190, 224, 255, .78);
+    background: linear-gradient(180deg, #ffffff, #eef8ff);
+    transform: rotate(-0.6deg);
+  }
+  .person-card.theme-sun {
+    --tape: rgba(255, 224, 150, .78);
+    background: linear-gradient(180deg, #fffef9, #fff2d5);
+    transform: rotate(0.6deg);
+  }
+  .person-card:hover { transform: rotate(0deg) translateY(-2px); }
+  .person-card.theme-ice.active {
+    border-color: #5f8fc4;
+    box-shadow: 0 0 0 3px rgba(143, 182, 232, .26), var(--shadow);
+  }
+  .person-card.theme-sun.active {
+    border-color: #b98530;
+    box-shadow: 0 0 0 3px rgba(243, 201, 93, .32), var(--shadow);
+  }
+  .person-avatar {
+    width: 58px;
+    height: 58px;
+    border: 2px solid var(--ink-line);
+    border-radius: 50%;
+    background: var(--card);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    flex: none;
+    font-size: 24px;
+    color: var(--accent-deep);
+  }
+  .person-avatar-photo {
+    display: block;
+    object-fit: cover;
+  }
+  .person-card.theme-ice .person-avatar { background: #eef8ff; }
+  .person-card.theme-sun .person-avatar { background: #fff4d9; }
+  .person-name {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+  .person-identity { flex: 1; min-width: 0; }
+  .person-badge {
+    position: absolute;
+    top: -9px;
+    right: 8px;
+    z-index: 2;
+    background: var(--highlight);
+    color: var(--ink);
+    border: 1.5px solid var(--ink-line);
+    font-weight: 600;
+    transform: rotate(2deg);
+  }
+  .person-metric small {
+    color: var(--muted);
+    font-size: 10.5px;
+  }
+  .person-metric b {
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .bar {
+    stroke: var(--ink);
+    stroke-width: 1.2;
+    stroke-opacity: .35;
+  }
+  .grid-line { stroke-dasharray: 2 5; }
+  .axis-text { font-size: 15px; font-family: inherit; }
+  .hr-dot {
+    fill: var(--card);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .missing-mark { opacity: .3; }
+
+  .stage-layout { gap: 24px; }
+  .donut {
+    border: 2px solid var(--ink-line);
+    box-shadow: 3px 4px 0 rgba(63, 58, 59, .10);
+  }
+  .donut-hole {
+    border: 2px dashed var(--ink-line);
+    background: var(--card);
+  }
+  .legend-row {
+    background: var(--soft);
+    border: 1.5px dashed var(--ink-line);
+    border-radius: 14px;
+  }
+  .legend-dot { border: 1px solid var(--ink-line); }
+
+  details.day { border-top: 1px dashed var(--ink-line); }
+  details.day summary {
+    position: relative;
+    border-radius: 12px;
+    transition: background-color .18s ease;
+  }
+  details.day summary:hover { background: var(--soft); }
+  .day-date {
+    position: relative;
+    padding-right: 17px;
+  }
+  .day-date::after {
+    content: "⌄";
+    position: absolute;
+    top: -2px;
+    right: 0;
+    color: var(--accent-deep);
+    font-size: 14px;
+    line-height: 1.2;
+    transition: transform .18s ease;
+  }
+  details[open] .day-date::after { transform: rotate(180deg); }
+  .day-detail { padding-top: 4px; }
+  .detail-box {
+    background: var(--soft);
+    border: 1.5px dashed var(--ink-line);
+    border-radius: 16px;
+  }
+  .footer-love { color: var(--accent-deep); font-weight: 600; }
+
+  .lock-card {
+    position: relative;
+    border-radius: 30px;
+  }
+  .lock-card::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 68px;
+    height: 18px;
+    margin-left: -34px;
+    border-radius: 2px;
+    background: rgba(243, 201, 93, .65);
+    box-shadow: 0 1px 2px rgba(63, 58, 59, .15);
+    transform: rotate(-3deg);
+  }
+  .lock-badge {
+    width: 72px;
+    height: 72px;
+    border: 2px solid var(--ink-line);
+    border-radius: 23px;
+    background: var(--accent-soft);
+    box-shadow: 3px 4px 0 rgba(63, 58, 59, .12);
+    transform: rotate(-3deg);
+  }
+  .lock-mascot { width: 48px; height: 48px; }
+  .lock-card h1 { color: var(--ink); font-size: 32px; }
+  #passphrase {
+    background: var(--paper);
+    border: 2px solid var(--ink-line);
+    border-radius: 16px;
+    color: var(--ink);
+    font-family: inherit;
+  }
+  #passphrase:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  #unlockButton {
+    background: var(--ink);
+    color: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 3px 4px 0 rgba(63, 58, 59, .18);
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .error { color: #b15343; }
+  .lock-foot { color: var(--accent-deep); }
+
+  button:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 2px dashed var(--accent-deep);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 760px) {
+    .hero-avatar-wrap { width: 62px; height: 62px; }
+    .person-avatar { width: 48px; height: 48px; }
+    .lock-badge { width: 64px; height: 64px; border-radius: 21px; }
+    .lock-mascot { width: 42px; height: 42px; }
+  }
+  @media (max-width: 380px) {
+    .hero-avatar-wrap { width: 56px; height: 56px; }
+    .person-avatar { width: 44px; height: 44px; }
+    .person-name { font-size: 14px; }
+    .person-metric b { font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-avatar-wrap { animation: none; }
+    .person-card { transition: none; }
+    .day-date::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="doodle-lock" viewBox="0 0 64 64">
+    <rect x="17" y="28" width="30" height="24" rx="7" fill="#ffe3a3" stroke="#3f3a3b" stroke-width="3"/>
+    <path d="M24 28v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#3f3a3b" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="32" cy="38" r="3" fill="#3f3a3b"/>
+    <path d="M32 41v5" stroke="#3f3a3b" stroke-width="3" stroke-linecap="round"/>
+    <path d="M48 14l1.5 3.7 3.8 1.3-3.8 1.3L48 24l-1.5-3.7-3.8-1.3 3.8-1.3z" fill="#f3c95d"/>
+  </symbol>
+</svg>
+
+<div id="lockScreen" class="lock">
+  <div class="lock-card">
+    <div class="lock-badge" aria-hidden="true">
+      <svg class="lock-mascot" viewBox="0 0 64 64"><use href="#doodle-lock"/></svg>
+    </div>
+    <h1>健康小站</h1>
+    <p class="lock-desc">输入小口令，打开只属于你们的冬日小站。解密只在这台设备上进行，不会发送口令或健康数据。</p>
+    <form id="unlockForm">
+      <input id="passphrase" type="password" autocomplete="off" autocapitalize="off"
+             autocorrect="off" spellcheck="false" placeholder="访问口令" aria-label="访问口令">
+      <button id="unlockButton" type="submit">解锁</button>
+    </form>
+    <p id="unlockError" class="error" role="alert" hidden></p>
+    <p class="lock-foot">❄ 睡眠按醒来日归属 · 时间均为北京时间</p>
+  </div>
+</div>
+
+<main id="app" hidden>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-main">
+        <div class="hero-avatar-wrap" aria-hidden="true">
+          <span id="heroAvatarFallback" class="hero-avatar-fallback">✦</span>
+          <img id="heroAvatar" class="hero-avatar" alt="" hidden>
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow" id="eyebrow">小米运动健康 · 冬日小站</p>
+          <h1>健康小站</h1>
+          <p class="meta" id="metaText"></p>
+        </div>
+      </div>
+      <button id="lockButton" class="ghost" type="button">锁定</button>
+    </header>
+
+    <div class="toolbar">
+      <span class="toolbar-label">查看最近</span>
+      <div class="segmented" id="rangeButtons" role="group" aria-label="时间范围">
+        <button type="button" class="range-btn" data-days="7">7 天</button>
+        <button type="button" class="range-btn" data-days="14">14 天</button>
+        <button type="button" class="range-btn active" data-days="30">30 天</button>
+      </div>
+    </div>
+
+    <section id="peopleSection">
+      <div class="section-caption">双人小档案 <span>点一点卡片就能切换</span></div>
+      <div class="people-grid" id="peopleCards" aria-label="人物切换"></div>
+    </section>
+
+    <section class="summary-grid" id="summaryCards" aria-label="汇总"></section>
+
+    <section class="charts-grid" aria-label="趋势图">
+      <article class="panel">
+        <div class="panel-head"><h2>步数</h2><span class="panel-note">步</span></div>
+        <div class="chart" id="stepsChart"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2>睡眠</h2><span class="panel-note">时长</span></div>
+        <div class="chart" id="sleepChart"></div>
+      </article>
+      <article class="panel wide">
+        <div class="panel-head"><h2>心率</h2><span class="panel-note">日均 / 最低–最高</span></div>
+        <div class="chart" id="hrChart"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>睡眠分期</h2><span class="panel-note" id="stageNote"></span></div>
+      <div class="stage-layout">
+        <div class="donut" id="sleepDonut"><div class="donut-hole" id="donutCenter"></div></div>
+        <div class="legend" id="sleepLegend"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>每日明细</h2><span class="panel-note">点击任意一天展开</span></div>
+      <div id="dailyList" class="daily-list"></div>
+    </section>
+
+    <footer class="footer">
+      <p id="dataQuality"></p>
+      <p>睡眠按醒来日期归属；所有时间均为北京时间。数据为发布时的静态快照。</p>
+      <p class="footer-love">❄ 冬天也要暖乎乎</p>
+    </footer>
+  </div>
+</main>
+
+<script id="encrypted-data" type="application/json">__PAYLOAD__</script>
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  let PAYLOAD = null;
+  let DATA = null;
+  let rangeDays = 30;
+  let personId = "";
+
+  try {
+    PAYLOAD = JSON.parse($("encrypted-data").textContent.trim());
+  } catch (error) {
+    PAYLOAD = null;
+  }
+
+  const hasCrypto = !!(window.crypto && window.crypto.subtle);
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    })[ch]);
+  }
+
+  function normalizeData(data) {
+    if (!data || typeof data !== "object") return { people: [] };
+    if (!Array.isArray(data.people) || !data.people.length) {
+      const relative = data.relative || {};
+      data.people = [
+        {
+          id: "default",
+          name: relative.note || "数据",
+          uid: relative.uid,
+          kind: "relative",
+          days: Array.isArray(data.days) ? data.days : [],
+          summary: data.summary || {},
+          notes: Array.isArray(data.notes) ? data.notes : [],
+        },
+      ];
+    }
+    data.people = data.people.map((person, index) => ({
+      ...person,
+      id: String(person.id || `person-${index + 1}`),
+      name: person.name || (index === 0 ? "我" : "亲友"),
+      days: Array.isArray(person.days) ? person.days : [],
+      notes: Array.isArray(person.notes) ? person.notes : [],
+    }));
+    return data;
+  }
+
+  function themeFor(person) {
+    const theme = String(person?.theme || "").toLowerCase();
+    if (theme === "ice" || theme === "sun") return theme;
+    if (theme === "blossom") return "ice";
+    if (theme === "starlight") return "sun";
+    return person?.kind === "relative" ? "sun" : "ice";
+  }
+
+  function avatarMarkup(person) {
+    if (person && person.avatar) {
+      return `<img class="person-avatar person-avatar-photo" src="${esc(person.avatar)}" alt="">`;
+    }
+    return '<span class="person-avatar avatar-fallback" aria-hidden="true">✦</span>';
+  }
+
+  function applyTheme(person) {
+    document.body.dataset.theme = themeFor(person);
+    const names = DATA.people
+      .map((item) => String(item.name || "").trim())
+      .filter(Boolean);
+    $("eyebrow").textContent = names.length
+      ? `${names.join(" & ")} · 冬日小站`
+      : "小米运动健康 · 冬日小站";
+    document.title = names.length ? `${names.join(" & ")} · 健康小站` : "健康小站";
+
+    const avatar = $("heroAvatar");
+    const fallback = $("heroAvatarFallback");
+    if (person && person.avatar) {
+      avatar.src = person.avatar;
+      avatar.hidden = false;
+      fallback.hidden = true;
+    } else {
+      avatar.hidden = true;
+      avatar.removeAttribute("src");
+      fallback.hidden = false;
+    }
+  }
+
+  function b64uToBytes(value) {
+    let text = String(value).replace(/-/g, "+").replace(/_/g, "/");
+    while (text.length % 4) text += "=";
+    const raw = atob(text);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+    return bytes;
+  }
+
+  async function decryptWithPassphrase(passphrase) {
+    if (!hasCrypto) throw new Error("unsupported");
+    if (!PAYLOAD) throw new Error("missing payload");
+    const encoder = new TextEncoder();
+    const material = await crypto.subtle.importKey(
+      "raw", encoder.encode(passphrase), "PBKDF2", false, ["deriveKey"]
+    );
+    const key = await crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: b64uToBytes(PAYLOAD.salt),
+        iterations: PAYLOAD.iter,
+        hash: PAYLOAD.hash || "SHA-256",
+      },
+      material,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+    const plain = await crypto.subtle.decrypt(
+      {
+        name: "AES-GCM",
+        iv: b64uToBytes(PAYLOAD.iv),
+        additionalData: encoder.encode(PAYLOAD.aad || ""),
+        tagLength: 128,
+      },
+      key,
+      b64uToBytes(PAYLOAD.ct)
+    );
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  function readHashPassphrase() {
+    const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+    return params.get("p") || "";
+  }
+
+  function showUnlockError(message) {
+    const node = $("unlockError");
+    node.textContent = message;
+    node.hidden = false;
+  }
+
+  function clearUnlockError() {
+    $("unlockError").hidden = true;
+    $("unlockError").textContent = "";
+  }
+
+  function saveSessionPassphrase(value) {
+    try { sessionStorage.setItem("mihealth-pass", value); } catch (error) { /* ignore */ }
+  }
+
+  function readSessionPassphrase() {
+    try { return sessionStorage.getItem("mihealth-pass") || ""; } catch (error) { return ""; }
+  }
+
+  function clearSessionPassphrase() {
+    try { sessionStorage.removeItem("mihealth-pass"); } catch (error) { /* ignore */ }
+  }
+
+  async function unlock(passphrase, fromStorage = false) {
+    const pass = String(passphrase || "").trim();
+    if (!pass) {
+      showUnlockError("请输入访问口令。");
+      return;
+    }
+    if (!PAYLOAD) {
+      showUnlockError("页面数据损坏，无法解锁。");
+      return;
+    }
+    if (!hasCrypto) {
+      showUnlockError("当前浏览器不支持本地解密，请改用 HTTPS 地址打开。");
+      return;
+    }
+    const button = $("unlockButton");
+    button.disabled = true;
+    button.textContent = "解密中…";
+    clearUnlockError();
+    try {
+      const data = await decryptWithPassphrase(pass);
+      DATA = normalizeData(data);
+      if (!Array.isArray(DATA.people) || !DATA.people.length) {
+        throw new Error("no people");
+      }
+      if (!DATA.people.some((person) => person.id === personId)) {
+        personId = DATA.people[0].id;
+      }
+      saveSessionPassphrase(pass);
+      try {
+        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      } catch (error) { /* ignore */ }
+      const maxDays = Math.max(...DATA.people.map((person) => person.days.length), 0);
+      rangeDays = maxDays >= 30 ? 30 : maxDays >= 14 ? 14 : 7;
+      render();
+      $("app").hidden = false;
+      $("lockScreen").hidden = true;
+      $("passphrase").value = "";
+    } catch (error) {
+      if (fromStorage) clearSessionPassphrase();
+      showUnlockError("口令不正确，或页面数据损坏。");
+    } finally {
+      button.disabled = false;
+      button.textContent = "解锁";
+    }
+  }
+
+  const intFormatter = new Intl.NumberFormat("zh-CN");
+
+  function numberOrNull(value) {
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  }
+
+  function mean(values) {
+    if (!values.length) return null;
+    return values.reduce((sum, value) => sum + value, 0) / values.length;
+  }
+
+  function fmtInt(value) {
+    if (value === null || value === undefined) return "—";
+    return intFormatter.format(Math.round(value));
+  }
+
+  function fmtDuration(minutes) {
+    if (minutes === null || minutes === undefined) return "—";
+    const total = Math.max(0, Math.round(minutes));
+    const hours = Math.floor(total / 60);
+    const rest = total % 60;
+    return hours > 0 ? `${hours}h${String(rest).padStart(2, "0")}m` : `${rest}m`;
+  }
+
+  function fmtDistance(meters) {
+    if (meters === null || meters === undefined) return "—";
+    return meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${meters} m`;
+  }
+
+  function fmtIso(iso) {
+    if (!iso) return "—";
+    return String(iso).slice(5, 16).replace("T", " ");
+  }
+
+  function fmtGeneratedAt(iso) {
+    if (!iso) return "—";
+    return String(iso).slice(0, 16).replace("T", " ");
+  }
+
+  function niceMax(value) {
+    if (!value || value <= 0) return 1;
+    const exponent = Math.pow(10, Math.floor(Math.log10(value)));
+    const fraction = value / exponent;
+    const steps = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    const next = steps.find((step) => fraction <= step) || 10;
+    return next * exponent;
+  }
+
+  function svgEl(tag, attributes = {}, text) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function renderBars(container, series, options) {
+    container.replaceChildren();
+    const valid = series.map((item) => item.value).filter((value) => value !== null);
+    if (!valid.length) {
+      container.innerHTML = '<div class="empty">暂无数据</div>';
+      return;
+    }
+    const width = 700;
+    const height = 240;
+    const left = 54;
+    const right = 12;
+    const top = 16;
+    const bottom = 40;
+    const plotWidth = width - left - right;
+    const plotHeight = height - top - bottom;
+    const maximum = niceMax(Math.max(...valid) * 1.05);
+    const svg = svgEl("svg", {
+      viewBox: `0 0 ${width} ${height}`,
+      preserveAspectRatio: "xMidYMid meet",
+      role: "img",
+      "aria-label": options.ariaLabel || "",
+    });
+
+    for (let i = 0; i <= 4; i += 1) {
+      const y = top + plotHeight * (1 - i / 4);
+      svg.appendChild(svgEl("line", { x1: left, y1: y, x2: width - right, y2: y, class: "grid-line" }));
+      svg.appendChild(svgEl("text", {
+        x: left - 9, y: y + 5, "text-anchor": "end", class: "axis-text"
+      }, options.yFormat(maximum * i / 4)));
+    }
+
+    const count = series.length;
+    const groupWidth = plotWidth / count;
+    const barWidth = Math.max(3, Math.min(24, groupWidth * 0.62));
+    const labelEvery = count <= 7 ? 1 : Math.ceil(count / 6);
+    const baseY = top + plotHeight;
+
+    series.forEach((item, index) => {
+      const center = left + groupWidth * (index + 0.5);
+      if (item.value !== null) {
+        const barHeight = Math.max(1, (item.value / maximum) * plotHeight);
+        const rect = svgEl("rect", {
+          x: center - barWidth / 2,
+          y: baseY - barHeight,
+          width: barWidth,
+          height: barHeight,
+          rx: Math.min(4, barWidth / 2),
+          class: `bar ${options.cls}`,
+        });
+        rect.appendChild(svgEl("title", {}, `${item.label} ${options.valueFormat(item.value)}`));
+        svg.appendChild(rect);
+      } else {
+        svg.appendChild(svgEl("line", {
+          x1: center - Math.min(5, barWidth / 2),
+          x2: center + Math.min(5, barWidth / 2),
+          y1: baseY - 3,
+          y2: baseY - 3,
+          class: "missing-mark",
+        }));
+      }
+      if (index % labelEvery === 0) {
+        svg.appendChild(svgEl("text", {
+          x: center, y: height - 12, "text-anchor": "middle", class: "axis-text"
+        }, item.label));
+      }
+    });
+    container.appendChild(svg);
+  }
+
+  function renderHeartRate(container, selected) {
+    container.replaceChildren();
+    const points = selected.map((entry, index) => ({ entry, index }))
+      .filter((point) => point.entry.heart_rate);
+    if (!points.length) {
+      container.innerHTML = '<div class="empty">暂无心率数据</div>';
+      return;
+    }
+
+    const mins = points.map((point) => numberOrNull(point.entry.heart_rate.min_bpm)).filter((v) => v !== null);
+    const maxs = points.map((point) => numberOrNull(point.entry.heart_rate.max_bpm)).filter((v) => v !== null);
+    const minValue = Math.max(20, Math.floor((Math.min(...mins) - 6) / 10) * 10);
+    const maxValue = Math.ceil((Math.max(...maxs) + 6) / 10) * 10;
+    const width = 700;
+    const height = 240;
+    const left = 54;
+    const right = 12;
+    const top = 16;
+    const bottom = 40;
+    const plotWidth = width - left - right;
+    const plotHeight = height - top - bottom;
+    const count = selected.length;
+    const xFor = (index) => count <= 1
+      ? left + plotWidth / 2
+      : left + (index / (count - 1)) * plotWidth;
+    const yFor = (value) => top + plotHeight * (1 - (value - minValue) / (maxValue - minValue));
+    const svg = svgEl("svg", {
+      viewBox: `0 0 ${width} ${height}`,
+      preserveAspectRatio: "xMidYMid meet",
+      role: "img",
+      "aria-label": "心率趋势图",
+    });
+
+    for (let i = 0; i <= 4; i += 1) {
+      const value = minValue + (maxValue - minValue) * (i / 4);
+      const y = yFor(value);
+      svg.appendChild(svgEl("line", { x1: left, y1: y, x2: width - right, y2: y, class: "grid-line" }));
+      svg.appendChild(svgEl("text", {
+        x: left - 9, y: y + 5, "text-anchor": "end", class: "axis-text"
+      }, String(Math.round(value))));
+    }
+
+    const bands = [];
+    let current = [];
+    selected.forEach((entry, index) => {
+      const hr = entry.heart_rate;
+      if (hr && numberOrNull(hr.min_bpm) !== null && numberOrNull(hr.max_bpm) !== null) {
+        current.push({
+          index,
+          min: hr.min_bpm,
+          max: hr.max_bpm,
+          avg: numberOrNull(hr.avg_bpm),
+        });
+      } else if (current.length) {
+        bands.push(current);
+        current = [];
+      }
+    });
+    if (current.length) bands.push(current);
+
+    bands.forEach((band) => {
+      if (band.length > 1) {
+        const topPoints = band.map((point) => `${xFor(point.index)},${yFor(point.max)}`);
+        const bottomPoints = band.slice().reverse().map((point) => `${xFor(point.index)},${yFor(point.min)}`);
+        svg.appendChild(svgEl("polygon", {
+          points: [...topPoints, ...bottomPoints].join(" "),
+          class: "hr-band",
+        }));
+      }
+      const withAvg = band.filter((point) => point.avg !== null);
+      if (withAvg.length > 1) {
+        svg.appendChild(svgEl("polyline", {
+          points: withAvg.map((point) => `${xFor(point.index)},${yFor(point.avg)}`).join(" "),
+          class: "hr-line",
+        }));
+      }
+    });
+
+    points.forEach((point) => {
+      const hr = point.entry.heart_rate;
+      const average = numberOrNull(hr.avg_bpm);
+      if (average === null) return;
+      const dot = svgEl("circle", {
+        cx: xFor(point.index), cy: yFor(average), r: 4.2, class: "hr-dot",
+      });
+      dot.appendChild(svgEl("title", {},
+        `${point.entry.date} 均${average} / ${hr.min_bpm ?? "—"}–${hr.max_bpm ?? "—"} bpm`));
+      svg.appendChild(dot);
+    });
+
+    const labelEvery = count <= 7 ? 1 : Math.ceil(count / 6);
+    selected.forEach((entry, index) => {
+      if (index % labelEvery === 0) {
+        svg.appendChild(svgEl("text", {
+          x: xFor(index), y: height - 12, "text-anchor": "middle", class: "axis-text"
+        }, entry.date.slice(5)));
+      }
+    });
+    container.appendChild(svg);
+  }
+
+  function renderSummary(selected) {
+    const steps = selected.map((entry) => entry.steps?.count).filter((v) => numberOrNull(v) !== null);
+    const sleep = selected.map((entry) => entry.sleep?.total_minutes).filter((v) => numberOrNull(v) !== null);
+    const scores = selected.map((entry) => entry.sleep?.score).filter((v) => numberOrNull(v) !== null && v > 0);
+    const averages = selected.map((entry) => entry.heart_rate?.avg_bpm).filter((v) => numberOrNull(v) !== null);
+    const resting = selected.map((entry) => entry.heart_rate?.resting_bpm).filter((v) => numberOrNull(v) !== null);
+
+    const cards = [
+      {
+        label: "步数日均",
+        value: steps.length ? fmtInt(mean(steps)) : "—",
+        unit: steps.length ? "步" : "",
+        caption: `${steps.length}/${selected.length} 天有记录`,
+      },
+      {
+        label: "睡眠日均",
+        value: sleep.length ? fmtDuration(mean(sleep)) : "—",
+        unit: "",
+        caption: `${sleep.length}/${selected.length} 天有记录`,
+      },
+      {
+        label: "睡眠评分",
+        value: scores.length ? Math.round(mean(scores)) : "—",
+        unit: scores.length ? "分" : "",
+        caption: `${scores.length} 天有评分`,
+      },
+      {
+        label: "心率日均",
+        value: averages.length ? Math.round(mean(averages)) : "—",
+        unit: averages.length ? "bpm" : "",
+        caption: resting.length ? `静息均值 ${Math.round(mean(resting))}（${resting.length} 天）` : `${averages.length}/${selected.length} 天有记录`,
+      },
+    ];
+
+    $("summaryCards").innerHTML = cards.map((card) => `
+      <div class="summary-card">
+        <span class="summary-label">${esc(card.label)}</span>
+        <div class="summary-value">${esc(card.value)}<span class="summary-unit">${esc(card.unit)}</span></div>
+        <span class="summary-caption">${esc(card.caption)}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderStages(selected) {
+    const staged = selected.filter((entry) => {
+      const sleep = entry.sleep;
+      if (!sleep) return false;
+      return (sleep.deep_minutes || 0) + (sleep.light_minutes || 0) +
+        (sleep.rem_minutes || 0) + (sleep.awake_minutes || 0) > 0;
+    });
+
+    const stages = [
+      { key: "deep_minutes", label: "深睡", color: "var(--deep)" },
+      { key: "light_minutes", label: "浅睡", color: "var(--light)" },
+      { key: "rem_minutes", label: "REM", color: "var(--rem)" },
+      { key: "awake_minutes", label: "清醒", color: "var(--awake)" },
+    ].map((stage) => ({
+      ...stage,
+      total: staged.reduce((sum, entry) => sum + (entry.sleep?.[stage.key] || 0), 0),
+    }));
+    const grandTotal = stages.reduce((sum, stage) => sum + stage.total, 0);
+    const sleepDays = selected.filter((entry) => entry.sleep).length;
+    const unstaged = sleepDays - staged.length;
+
+    $("stageNote").textContent = staged.length
+      ? `${staged.length} 晚有分期${unstaged > 0 ? `，${unstaged} 晚未分级` : ""}`
+      : "暂无分期数据";
+
+    if (!grandTotal) {
+      $("sleepDonut").style.background = "var(--chip)";
+      $("donutCenter").innerHTML = "暂无<br>分期";
+      $("sleepLegend").innerHTML = '<div class="legend-row"><span class="legend-dot" style="--dot:var(--muted)"></span><span>目前没有可展示的睡眠分期</span><span class="legend-value">—</span></div>';
+      return;
+    }
+
+    let cursor = 0;
+    const stops = stages.map((stage) => {
+      const start = cursor;
+      cursor += (stage.total / grandTotal) * 100;
+      return `${stage.color} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`;
+    });
+    $("sleepDonut").style.background = `conic-gradient(${stops.join(", ")})`;
+    $("donutCenter").innerHTML = `${staged.length} 晚<br>有分期`;
+    $("sleepLegend").innerHTML = stages.map((stage) => {
+      const percent = Math.round((stage.total / grandTotal) * 100);
+      const average = staged.length ? fmtDuration(stage.total / staged.length) : "—";
+      return `
+        <div class="legend-row">
+          <span class="legend-dot" style="--dot:${stage.color}"></span>
+          <span>${esc(stage.label)} <span style="color:var(--muted)">${percent}%</span></span>
+          <span class="legend-value">均 ${esc(average)}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderDaily(selected) {
+    const rows = selected.slice().reverse();
+    $("dailyList").innerHTML = rows.map((entry, index) => {
+      const sleep = entry.sleep;
+      const hr = entry.heart_rate;
+      const steps = entry.steps;
+      const main = sleep?.main_sleep;
+      const detailBoxes = [
+        {
+          title: "步数",
+          html: `
+            ${kv("步数", steps ? fmtInt(steps.count) + " 步" : "—")}
+            ${kv("距离", steps ? fmtDistance(steps.distance_m) : "—")}
+            ${kv("活动卡路里", steps ? fmtInt(steps.calories_kcal) + " kcal" : "—")}
+            ${kv("目标", steps ? fmtInt(steps.goal) + " 步" : "—")}
+          `,
+        },
+        {
+          title: "心率",
+          html: `
+            ${kv("均值", hr && hr.avg_bpm !== null ? fmtInt(hr.avg_bpm) + " bpm" : "—")}
+            ${kv("静息", hr && hr.resting_bpm !== null ? fmtInt(hr.resting_bpm) + " bpm" : "—")}
+            ${kv("最高 / 最低", hr ? `${hr.max_bpm ?? "—"} / ${hr.min_bpm ?? "—"} bpm` : "—")}
+            ${kv("最近一次", hr && hr.latest_bpm ? `${hr.latest_bpm} bpm · ${fmtIso(hr.latest_at)}` : "—")}
+          `,
+        },
+        {
+          title: "睡眠",
+          html: `
+            ${kv("总时长", sleep ? fmtDuration(sleep.total_minutes) : "—")}
+            ${kv("评分", sleep && sleep.score ? `${sleep.score} 分` : "—")}
+            ${kv("深 / 浅 / REM", sleep ? `${fmtDuration(sleep.deep_minutes)} / ${fmtDuration(sleep.light_minutes)} / ${fmtDuration(sleep.rem_minutes)}` : "—")}
+            ${kv("时段", main ? `${fmtIso(main.bedtime)} → ${fmtIso(main.wake_up_time)}` : "—")}
+          `,
+        },
+      ];
+
+      return `
+        <details class="day">
+          <summary>
+            <span class="day-date">${esc(entry.date.slice(5))}<small>${esc(entry.weekday || "")}</small></span>
+            <span class="mini"><b>${steps ? esc(fmtInt(steps.count)) : "—"}</b><small>步数</small></span>
+            <span class="mini"><b>${sleep ? esc(fmtDuration(sleep.total_minutes)) : "—"}</b><small>睡眠</small></span>
+            <span class="mini"><b>${hr && hr.avg_bpm !== null ? esc(fmtInt(hr.avg_bpm)) : "—"}</b><small>心率</small></span>
+          </summary>
+          <div class="day-detail">
+            ${detailBoxes.map((box) => `
+              <div class="detail-box">
+                <h3>${esc(box.title)}</h3>
+                ${box.html}
+              </div>
+            `).join("")}
+          </div>
+        </details>
+      `;
+    }).join("");
+  }
+
+  function kv(key, value) {
+    return `<div class="kv"><span>${esc(key)}</span><span>${esc(value)}</span></div>`;
+  }
+
+  function getPerson() {
+    if (!DATA || !Array.isArray(DATA.people) || !DATA.people.length) return null;
+    let person = DATA.people.find((item) => item.id === personId);
+    if (!person) {
+      person = DATA.people[0];
+      personId = person.id;
+    }
+    return person;
+  }
+
+  function sortedDays(person) {
+    return (person.days || []).slice().sort((a, b) =>
+      String(a.date).localeCompare(String(b.date))
+    );
+  }
+
+  function selectedDaysFor(person) {
+    const allDays = sortedDays(person);
+    return allDays.slice(-Math.min(rangeDays, allDays.length));
+  }
+
+  function renderPeopleCards() {
+    const section = $("peopleSection");
+    const container = $("peopleCards");
+    const people = Array.isArray(DATA.people) ? DATA.people : [];
+    section.hidden = people.length < 2;
+    if (people.length < 2) {
+      container.innerHTML = "";
+      return;
+    }
+
+    const current = getPerson();
+    container.innerHTML = people.map((person) => {
+      const chosen = selectedDaysFor(person);
+      const steps = chosen.map((entry) => entry.steps?.count)
+        .filter((value) => numberOrNull(value) !== null);
+      const sleep = chosen.map((entry) => entry.sleep?.total_minutes)
+        .filter((value) => numberOrNull(value) !== null);
+      const active = !!current && current.id === person.id;
+      const theme = themeFor(person);
+      return `
+        <button type="button" class="person-card theme-${theme}${active ? " active" : ""}"
+                data-person-id="${esc(person.id)}" aria-pressed="${active}">
+          <span class="person-head">
+            <span class="person-identity">
+              ${avatarMarkup(person)}
+              <span class="person-name">${esc(person.name || "数据")}</span>
+            </span>
+            ${active ? '<span class="person-badge">★ 当前</span>' : ""}
+          </span>
+          <span class="person-metric"><small>步数日均</small><b>${steps.length ? esc(fmtInt(mean(steps))) : "—"}</b></span>
+          <span class="person-metric"><small>睡眠日均</small><b>${sleep.length ? esc(fmtDuration(mean(sleep))) : "—"}</b></span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function renderQuality(selected, person) {
+    const count = selected.length;
+    const steps = selected.filter((entry) => entry.steps).length;
+    const heart = selected.filter((entry) => entry.heart_rate).length;
+    const sleep = selected.filter((entry) => entry.sleep).length;
+    const resting = selected.filter((entry) => entry.heart_rate && entry.heart_rate.resting_bpm !== null).length;
+    const notes = person && Array.isArray(person.notes)
+      ? person.notes.filter(Boolean)
+      : [];
+    const parts = [
+      `所选 ${count} 天中有记录：步数 ${steps}/${count} 天，心率 ${heart}/${count} 天，睡眠 ${sleep}/${count} 天。`,
+    ];
+    if (resting > 0 && resting < heart) parts.push(`静息心率仅 ${resting} 天有数据。`);
+    if (notes.length) parts.push(notes.join("；"));
+    $("dataQuality").textContent = parts.join("");
+  }
+
+  function render() {
+    if (!DATA) return;
+    const person = getPerson();
+    if (!person) return;
+    applyTheme(person);
+    const allDays = sortedDays(person);
+    const selected = allDays.slice(-Math.min(rangeDays, allDays.length));
+    $("metaText").textContent =
+      `数据更新于 ${fmtGeneratedAt(DATA.generated_at)} · ${selected.length} 天`;
+
+    document.querySelectorAll(".range-btn").forEach((button) => {
+      button.classList.toggle("active", Number(button.dataset.days) === rangeDays);
+    });
+
+    renderPeopleCards();
+    renderSummary(selected);
+    renderBars(
+      $("stepsChart"),
+      selected.map((entry) => ({
+        label: entry.date.slice(5),
+        value: numberOrNull(entry.steps?.count),
+      })),
+      {
+        cls: "steps",
+        ariaLabel: "步数趋势",
+        valueFormat: (value) => `${fmtInt(value)} 步`,
+        yFormat: (value) => value >= 1000 ? `${(value / 1000).toFixed(value % 1000 ? 1 : 0)}k` : String(Math.round(value)),
+      }
+    );
+    renderBars(
+      $("sleepChart"),
+      selected.map((entry) => ({
+        label: entry.date.slice(5),
+        value: numberOrNull(entry.sleep?.total_minutes),
+      })),
+      {
+        cls: "sleep",
+        ariaLabel: "睡眠时长趋势",
+        valueFormat: (value) => fmtDuration(value),
+        yFormat: (value) => value > 0 ? `${(value / 60).toFixed(1).replace(/\.0$/, "")}h` : "0",
+      }
+    );
+    renderHeartRate($("hrChart"), selected);
+    renderStages(selected);
+    renderDaily(selected);
+    renderQuality(selected, person);
+  }
+
+  function bind() {
+    $("unlockForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      unlock($("passphrase").value);
+    });
+
+    $("lockButton").addEventListener("click", () => {
+      DATA = null;
+      clearSessionPassphrase();
+      document.body.removeAttribute("data-theme");
+      document.title = "健康小站";
+      $("eyebrow").textContent = "小米运动健康 · 冬日小站";
+      $("heroAvatar").hidden = true;
+      $("heroAvatar").removeAttribute("src");
+      $("heroAvatarFallback").hidden = false;
+      try {
+        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      } catch (error) { /* ignore */ }
+      $("app").hidden = true;
+      $("lockScreen").hidden = false;
+      clearUnlockError();
+      $("passphrase").focus();
+    });
+
+    document.querySelectorAll(".range-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        rangeDays = Number(button.dataset.days);
+        render();
+      });
+    });
+
+    $("peopleCards").addEventListener("click", (event) => {
+      const target = event.target.closest ? event.target.closest("[data-person-id]") : null;
+      if (!target) return;
+      personId = target.dataset.personId;
+      render();
+    });
+  }
+
+  bind();
+
+  if (!hasCrypto) {
+    showUnlockError("当前浏览器不支持本地解密，请改用 HTTPS 地址打开。");
+  } else if (!PAYLOAD) {
+    showUnlockError("页面数据损坏，无法解锁。");
+  } else {
+    const hashPass = readHashPassphrase();
+    const sessionPass = readSessionPassphrase();
+    if (hashPass) {
+      unlock(hashPass);
+    } else if (sessionPass) {
+      unlock(sessionPass, true);
+    }
+  }
+})();
+</script>
+</body>
+</html>

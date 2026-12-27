@@ -1,0 +1,7 @@
+exports/
+avatars/
+dashboard_passphrase.txt
+login_qr.png
+scripts/__pycache__/
+__pycache__/
+*.pyc

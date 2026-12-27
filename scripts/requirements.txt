@@ -1,0 +1,4 @@
+mi-fitness==0.2.0
+qrcode[pil]>=8.0
+cryptography>=43
+pillow>=11
