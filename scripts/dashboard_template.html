@@ -1309,6 +1309,39 @@
     return String(iso).slice(5, 16).replace("T", " ");
   }
 
+  function fmtSleepRange(startIso, endIso) {
+    const start = fmtIso(startIso);
+    const end = fmtIso(endIso);
+    if (start === "—" || end === "—") return "—";
+    const endText = start.slice(0, 5) === end.slice(0, 5) ? end.slice(6) : end;
+    return `${start} → ${endText}`;
+  }
+
+  function sleepSessions(sleep) {
+    if (!sleep) return [];
+    const sessions = Array.isArray(sleep.sessions)
+      ? sleep.sessions.filter((session) => session && session.bedtime && session.wake_up_time)
+      : [];
+    if (sessions.length) {
+      return sessions.slice().sort((a, b) => String(a.bedtime).localeCompare(String(b.bedtime)));
+    }
+    if (sleep.main_sleep && sleep.main_sleep.bedtime && sleep.main_sleep.wake_up_time) {
+      return [sleep.main_sleep];
+    }
+    return [];
+  }
+
+  function sleepUnclassifiedMinutes(sleep) {
+    if (!sleep) return 0;
+    if (numberOrNull(sleep.unclassified_minutes) !== null) {
+      return Math.max(0, Math.round(sleep.unclassified_minutes));
+    }
+    return Math.max(0, Math.round(
+      (sleep.total_minutes || 0) - (sleep.deep_minutes || 0) -
+      (sleep.light_minutes || 0) - (sleep.rem_minutes || 0)
+    ));
+  }
+
   function fmtGeneratedAt(iso) {
     if (!iso) return "—";
     return String(iso).slice(0, 16).replace("T", " ");
@@ -1602,7 +1635,11 @@
       const sleep = entry.sleep;
       const hr = entry.heart_rate;
       const steps = entry.steps;
-      const main = sleep?.main_sleep;
+      const sessions = sleepSessions(sleep);
+      const periods = sessions.map((session) =>
+        fmtSleepRange(session.bedtime, session.wake_up_time)
+      );
+      const unclassified = sleepUnclassifiedMinutes(sleep);
       const detailBoxes = [
         {
           title: "步数",
@@ -1628,7 +1665,8 @@
             ${kv("总时长", sleep ? fmtDuration(sleep.total_minutes) : "—")}
             ${kv("评分", sleep && sleep.score ? `${sleep.score} 分` : "—")}
             ${kv("深 / 浅 / REM", sleep ? `${fmtDuration(sleep.deep_minutes)} / ${fmtDuration(sleep.light_minutes)} / ${fmtDuration(sleep.rem_minutes)}` : "—")}
-            ${kv("时段", main ? `${fmtIso(main.bedtime)} → ${fmtIso(main.wake_up_time)}` : "—")}
+            ${unclassified > 0 ? kv("未分期", fmtDuration(unclassified)) : ""}
+            ${kvLines(sessions.length > 1 ? `睡眠段（${sessions.length}）` : "睡眠段", periods)}
           `,
         },
       ];
@@ -1638,7 +1676,7 @@
           <summary>
             <span class="day-date">${esc(entry.date.slice(5))}<small>${esc(entry.weekday || "")}</small></span>
             <span class="mini"><b>${steps ? esc(fmtInt(steps.count)) : "—"}</b><small>步数</small></span>
-            <span class="mini"><b>${sleep ? esc(fmtDuration(sleep.total_minutes)) : "—"}</b><small>睡眠</small></span>
+            <span class="mini"><b>${sleep ? esc(fmtDuration(sleep.total_minutes)) : "—"}</b><small>${sessions.length > 1 ? `睡眠 · ${sessions.length}段` : "睡眠"}</small></span>
             <span class="mini"><b>${hr && hr.avg_bpm !== null ? esc(fmtInt(hr.avg_bpm)) : "—"}</b><small>心率</small></span>
           </summary>
           <div class="day-detail">
@@ -1656,6 +1694,15 @@
 
   function kv(key, value) {
     return `<div class="kv"><span>${esc(key)}</span><span>${esc(value)}</span></div>`;
+  }
+
+  function kvLines(key, values) {
+    const lines = (Array.isArray(values) ? values : [values])
+      .filter((value) => value !== null && value !== undefined && value !== "");
+    const content = lines.length
+      ? lines.map((value) => esc(value)).join("<br>")
+      : "—";
+    return `<div class="kv"><span>${esc(key)}</span><span>${content}</span></div>`;
   }
 
   function getPerson() {

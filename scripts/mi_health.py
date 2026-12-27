@@ -410,14 +410,27 @@ def _main_sleep_segment(data: SleepData) -> Any | None:
 
 def _sleep_dict(data: SleepData) -> dict[str, Any]:
     main = _main_sleep_segment(data)
+    # 一次睡眠可能被中途醒来拆成多段；API 会把它们放在同一个
+    # SleepData.segment_details 里。不能只保留最长的一段，否则午睡/
+    # 回笼觉会在看板的“时段”里消失。按入睡时间整理全部段。
+    segments = sorted(
+        data.segment_details,
+        key=lambda seg: (seg.bedtime or 0, seg.wake_up_time or 0),
+    )
+    deep = data.sleep_deep_duration or 0
+    light = data.sleep_light_duration or 0
+    rem = data.sleep_rem_duration or 0
     return {
         "attributed_to_wake_date": True,
         "total_minutes": data.total_duration,
         "score": data.sleep_score,
-        "deep_minutes": data.sleep_deep_duration,
-        "light_minutes": data.sleep_light_duration,
-        "rem_minutes": data.sleep_rem_duration,
+        "deep_minutes": deep,
+        "light_minutes": light,
+        "rem_minutes": rem,
         "awake_minutes": data.sleep_awake_duration,
+        "unclassified_minutes": max(
+            0, (data.total_duration or 0) - deep - light - rem
+        ),
         "main_sleep": (
             {
                 "bedtime": local_iso(main.bedtime),
@@ -442,7 +455,7 @@ def _sleep_dict(data: SleepData) -> dict[str, Any]:
                 "light_minutes": seg.sleep_light_duration,
                 "awake_minutes": seg.sleep_awake_duration,
             }
-            for seg in data.segment_details
+            for seg in segments
         ],
     }
 
