@@ -981,23 +981,6 @@
   </symbol>
 </svg>
 
-<div id="lockScreen" class="lock">
-  <div class="lock-card">
-    <div class="lock-badge" aria-hidden="true">
-      <svg class="lock-mascot" viewBox="0 0 64 64"><use href="#doodle-lock"/></svg>
-    </div>
-    <h1>健康小站</h1>
-    <p class="lock-desc">输入小口令，打开只属于你们的冬日小站。解密只在这台设备上进行，不会发送口令或健康数据。</p>
-    <form id="unlockForm">
-      <input id="passphrase" type="password" autocomplete="off" autocapitalize="off"
-             autocorrect="off" spellcheck="false" placeholder="访问口令" aria-label="访问口令">
-      <button id="unlockButton" type="submit">解锁</button>
-    </form>
-    <p id="unlockError" class="error" role="alert" hidden></p>
-    <p class="lock-foot">❄ 睡眠按醒来日归属 · 时间均为北京时间</p>
-  </div>
-</div>
-
 <main id="app" hidden>
   <div class="wrap">
     <header class="hero">
@@ -1012,7 +995,6 @@
           <p class="meta" id="metaText"></p>
         </div>
       </div>
-      <button id="lockButton" class="ghost" type="button">锁定</button>
     </header>
 
     <div class="toolbar">
@@ -1201,54 +1183,14 @@
     return JSON.parse(new TextDecoder().decode(plain));
   }
 
-  function readHashPassphrase() {
-    const params = new URLSearchParams(location.hash.replace(/^#/, ""));
-    return params.get("p") || "";
-  }
-
-  function showUnlockError(message) {
-    const node = $("unlockError");
-    node.textContent = message;
-    node.hidden = false;
-  }
-
-  function clearUnlockError() {
-    $("unlockError").hidden = true;
-    $("unlockError").textContent = "";
-  }
-
-  function saveSessionPassphrase(value) {
-    try { sessionStorage.setItem("mihealth-pass", value); } catch (error) { /* ignore */ }
-  }
-
-  function readSessionPassphrase() {
-    try { return sessionStorage.getItem("mihealth-pass") || ""; } catch (error) { return ""; }
-  }
-
-  function clearSessionPassphrase() {
-    try { sessionStorage.removeItem("mihealth-pass"); } catch (error) { /* ignore */ }
-  }
-
-  async function unlock(passphrase, fromStorage = false) {
-    const pass = String(passphrase || "").trim();
-    if (!pass) {
-      showUnlockError("请输入访问口令。");
-      return;
-    }
-    if (!PAYLOAD) {
-      showUnlockError("页面数据损坏，无法解锁。");
-      return;
-    }
-    if (!hasCrypto) {
-      showUnlockError("当前浏览器不支持本地解密，请改用 HTTPS 地址打开。");
-      return;
-    }
-    const button = $("unlockButton");
-    button.disabled = true;
-    button.textContent = "解密中…";
-    clearUnlockError();
+  async function openDashboard() {
+    if (!PAYLOAD || !PAYLOAD.auto || !hasCrypto) return;
     try {
-      const data = await decryptWithPassphrase(pass);
+      try {
+        sessionStorage.removeItem("mihealth-pass");
+        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      } catch (error) { /* ignore */ }
+      const data = await decryptWithPassphrase(PAYLOAD.auto);
       DATA = normalizeData(data);
       if (!Array.isArray(DATA.people) || !DATA.people.length) {
         throw new Error("no people");
@@ -1256,22 +1198,12 @@
       if (!DATA.people.some((person) => person.id === personId)) {
         personId = DATA.people[0].id;
       }
-      saveSessionPassphrase(pass);
-      try {
-        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-      } catch (error) { /* ignore */ }
       const maxDays = Math.max(...DATA.people.map((person) => person.days.length), 0);
       rangeDays = maxDays >= 30 ? 30 : maxDays >= 14 ? 14 : 7;
       render();
       $("app").hidden = false;
-      $("lockScreen").hidden = true;
-      $("passphrase").value = "";
     } catch (error) {
-      if (fromStorage) clearSessionPassphrase();
-      showUnlockError("口令不正确，或页面数据损坏。");
-    } finally {
-      button.disabled = false;
-      button.textContent = "解锁";
+      console.error(error);
     }
   }
 
@@ -1828,29 +1760,6 @@
   }
 
   function bind() {
-    $("unlockForm").addEventListener("submit", (event) => {
-      event.preventDefault();
-      unlock($("passphrase").value);
-    });
-
-    $("lockButton").addEventListener("click", () => {
-      DATA = null;
-      clearSessionPassphrase();
-      document.body.removeAttribute("data-theme");
-      document.title = "健康小站";
-      $("eyebrow").textContent = "小米运动健康";
-      $("heroAvatar").hidden = true;
-      $("heroAvatar").removeAttribute("src");
-      $("heroAvatarFallback").hidden = false;
-      try {
-        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-      } catch (error) { /* ignore */ }
-      $("app").hidden = true;
-      $("lockScreen").hidden = false;
-      clearUnlockError();
-      $("passphrase").focus();
-    });
-
     document.querySelectorAll(".range-btn").forEach((button) => {
       button.addEventListener("click", () => {
         rangeDays = Number(button.dataset.days);
@@ -1867,20 +1776,7 @@
   }
 
   bind();
-
-  if (!hasCrypto) {
-    showUnlockError("当前浏览器不支持本地解密，请改用 HTTPS 地址打开。");
-  } else if (!PAYLOAD) {
-    showUnlockError("页面数据损坏，无法解锁。");
-  } else {
-    const hashPass = readHashPassphrase();
-    const sessionPass = readSessionPassphrase();
-    if (hashPass) {
-      unlock(hashPass);
-    } else if (sessionPass) {
-      unlock(sessionPass, true);
-    }
-  }
+  openDashboard();
 })();
 </script>
 </body>

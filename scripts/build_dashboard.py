@@ -6,8 +6,7 @@
         --data exports/health_2026-11-28_2026-12-27.json \
         --out dashboard/index.html
 
-访问口令默认保存在项目目录的 dashboard_passphrase.txt（权限 600）。
-这个口令不会写进 HTML，也不会进入公开仓库。
+看板使用每次构建随机生成的密钥自动解锁，不再需要访问码。
 """
 
 from __future__ import annotations
@@ -30,7 +29,6 @@ PROJECT_DIR = Path(__file__).resolve().parent
 DEFAULT_DATA = PROJECT_DIR / "exports" / "health_both.json"
 DEFAULT_TEMPLATE = PROJECT_DIR / "dashboard_template.html"
 DEFAULT_OUT = PROJECT_DIR / "dashboard" / "index.html"
-DEFAULT_PASSPHRASE = PROJECT_DIR / "dashboard_passphrase.txt"
 DEFAULT_AVATAR_DIR = PROJECT_DIR / "avatars"
 ITERATIONS = 600_000
 AAD = b"mi-health-dashboard-v1"
@@ -38,23 +36,6 @@ AAD = b"mi-health-dashboard-v1"
 
 def b64url(value: bytes) -> str:
     return base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
-
-
-def load_or_create_passphrase(path: Path) -> str:
-    if path.exists():
-        text = path.read_text(encoding="utf-8").strip()
-        if text:
-            return text
-        raise ValueError(f"口令文件为空：{path}")
-    passphrase = secrets.token_urlsafe(24)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    old_umask = os.umask(0o077)
-    try:
-        path.write_text(passphrase + "\n", encoding="utf-8")
-    finally:
-        os.umask(old_umask)
-    os.chmod(path, 0o600)
-    return passphrase
 
 
 def encrypt(data: dict, passphrase: str) -> dict:
@@ -171,13 +152,10 @@ def attach_avatars(people: list[dict], avatar_dir: Path) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="生成客户端加密的健康看板 HTML")
+    parser = argparse.ArgumentParser(description="生成自动解锁的健康看板 HTML")
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA)
     parser.add_argument("--template", type=Path, default=DEFAULT_TEMPLATE)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    parser.add_argument(
-        "--passphrase-file", type=Path, default=DEFAULT_PASSPHRASE
-    )
     parser.add_argument(
         "--avatar-dir", type=Path, default=DEFAULT_AVATAR_DIR,
         help="头像目录；按 self.webp / relative.webp 或 elaine.webp / marcus.webp 自动识别",
@@ -189,8 +167,9 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError("健康数据时区应为 Asia/Shanghai")
     loaded_avatars = attach_avatars(data["people"], args.avatar_dir)
 
-    passphrase = load_or_create_passphrase(args.passphrase_file)
-    payload = encrypt(data, passphrase)
+    auto_key = secrets.token_urlsafe(24)
+    payload = encrypt(data, auto_key)
+    payload["auto"] = auto_key
     template = args.template.read_text(encoding="utf-8")
     if "__PAYLOAD__" not in template:
         raise ValueError("模板中缺少 __PAYLOAD__ 占位符")
@@ -207,7 +186,6 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     print(f"看板已生成：{args.out}")
-    print(f"访问口令文件：{args.passphrase_file}（权限 600）")
     print(
         f"数据范围：{data['range'].get('start')} ~ {data['range'].get('end')}，"
         f"{len(data['people'])} 人，每人 {len(data['people'][0]['days'])} 天"

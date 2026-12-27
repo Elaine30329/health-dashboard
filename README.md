@@ -2,10 +2,12 @@
 
 A mobile-friendly personal health dashboard. The page is fully client-side:
 all health measurements, names, and avatars are stored in it as AES-GCM
-ciphertext, and the decryption passphrase is not stored here. The repository
-also contains the updater scripts and page template.
+ciphertext. Each build generates a fresh key and embeds it in the page, so the
+page opens automatically without an access code. The repository also contains
+the updater scripts and page template.
 
-Open the published page and enter the passphrase to decrypt locally in the browser.
+Open the published page and it will decrypt itself locally. **Anyone with the
+link can view the dashboard.**
 
 Typography uses a subset of LXGW WenKai renamed "Winter Hand", licensed under
 the SIL Open Font License 1.1; see `fonts/OFL.txt`.
@@ -14,8 +16,8 @@ the SIL Open Font License 1.1; see `fonts/OFL.txt`.
 
 The `Update encrypted health dashboard` workflow runs daily at 09:00
 Asia/Shanghai and can also be run manually from the Actions tab. It fetches
-Xiaomi Health data, re-encrypts it locally with the passphrase, and commits only
-the resulting ciphertext (`index.html`).
+Xiaomi Health data, re-encrypts it locally with a build-generated key, and
+commits only the resulting ciphertext (`index.html`). The page auto-unlocks.
 
 The Xiaomi service token is refreshed with the stored passToken when needed.
 If the passToken is revoked, run the local login flow again and replace the
@@ -24,9 +26,9 @@ If the passToken is revoked, run the local login flow again and replace the
 Private inputs are stored as GitHub Actions secrets:
 
 - `MI_FITNESS_TOKEN`: Xiaomi token JSON
-- `DASHBOARD_PASSPHRASE`: dashboard passphrase
 - `SELF_NAME`, `RELATIVE_NAME`: displayed names
 - `AVATAR_SELF_B64`, `AVATAR_RELATIVE_B64`: base64 avatar WebP files
 
-The repository and the published page contain no plaintext names, avatars, or
-health measurements.
+The repository's HTML contains no plaintext names, avatars, or health
+measurements; the page automatically decrypts them when opened. There is no
+access code, so anyone with the URL can view the dashboard.

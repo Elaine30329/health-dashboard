@@ -36,17 +36,15 @@ jobs:
       - name: Restore private credentials and avatars
         env:
           TOKEN_JSON: ${{ secrets.MI_FITNESS_TOKEN }}
-          PASSPHRASE: ${{ secrets.DASHBOARD_PASSPHRASE }}
           AVATAR_SELF_B64: ${{ secrets.AVATAR_SELF_B64 }}
           AVATAR_RELATIVE_B64: ${{ secrets.AVATAR_RELATIVE_B64 }}
         run: |
           umask 077
           printf '%s' "$TOKEN_JSON" > "$RUNNER_TEMP/mi_fitness_token.json"
-          printf '%s' "$PASSPHRASE" > "$RUNNER_TEMP/dashboard_passphrase.txt"
           mkdir -p avatars
           printf '%s' "$AVATAR_SELF_B64" | base64 --decode > avatars/self.webp
           printf '%s' "$AVATAR_RELATIVE_B64" | base64 --decode > avatars/relative.webp
-          chmod 600 "$RUNNER_TEMP/mi_fitness_token.json" "$RUNNER_TEMP/dashboard_passphrase.txt" \
+          chmod 600 "$RUNNER_TEMP/mi_fitness_token.json" \
             avatars/self.webp avatars/relative.webp
 
       - name: Fetch both people's health data
@@ -65,8 +63,7 @@ jobs:
             --data exports/health_both.json \
             --template scripts/dashboard_template.html \
             --out index.html \
-            --avatar-dir avatars \
-            --passphrase-file "$RUNNER_TEMP/dashboard_passphrase.txt"
+            --avatar-dir avatars
 
       - name: Commit and push if changed
         run: |
