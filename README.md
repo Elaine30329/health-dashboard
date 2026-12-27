@@ -1,6 +1,9 @@
 # Health Dashboard
 
-A mobile-friendly personal health dashboard. The page is fully client-side: the repository contains only AES-GCM ciphertext, and the decryption passphrase is not stored here.
+A mobile-friendly personal health dashboard. The page is fully client-side:
+all health measurements, names, and avatars are stored in it as AES-GCM
+ciphertext, and the decryption passphrase is not stored here. The repository
+also contains the updater scripts and page template.
 
 Open the published page and enter the passphrase to decrypt locally in the browser.
 
@@ -13,6 +16,10 @@ The `Update encrypted health dashboard` workflow runs daily at 09:00
 Asia/Shanghai and can also be run manually from the Actions tab. It fetches
 Xiaomi Health data, re-encrypts it locally with the passphrase, and commits only
 the resulting ciphertext (`index.html`).
+
+The Xiaomi service token is refreshed with the stored passToken when needed.
+If the passToken is revoked, run the local login flow again and replace the
+`MI_FITNESS_TOKEN` secret.
 
 Private inputs are stored as GitHub Actions secrets:
 
