@@ -1007,7 +1007,7 @@
           <img id="heroAvatar" class="hero-avatar" alt="" hidden>
         </div>
         <div class="hero-copy">
-          <p class="eyebrow" id="eyebrow">小米运动健康 · 冬日小站</p>
+          <p class="eyebrow" id="eyebrow">小米运动健康</p>
           <h1>健康小站</h1>
           <p class="meta" id="metaText"></p>
         </div>
@@ -1143,8 +1143,8 @@
       .map((item) => String(item.name || "").trim())
       .filter(Boolean);
     $("eyebrow").textContent = names.length
-      ? `${names.join(" & ")} · 冬日小站`
-      : "小米运动健康 · 冬日小站";
+      ? names.join(" & ")
+      : "小米运动健康";
     document.title = names.length ? `${names.join(" & ")} · 健康小站` : "健康小站";
 
     const avatar = $("heroAvatar");
@@ -1838,7 +1838,7 @@
       clearSessionPassphrase();
       document.body.removeAttribute("data-theme");
       document.title = "健康小站";
-      $("eyebrow").textContent = "小米运动健康 · 冬日小站";
+      $("eyebrow").textContent = "小米运动健康";
       $("heroAvatar").hidden = true;
       $("heroAvatar").removeAttribute("src");
       $("heroAvatarFallback").hidden = false;
