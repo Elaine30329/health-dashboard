@@ -14,8 +14,9 @@ the SIL Open Font License 1.1; see `fonts/OFL.txt`.
 
 ## Automatic update
 
-The `Update encrypted health dashboard` workflow runs daily at 09:00
-Asia/Shanghai and can also be run manually from the Actions tab. It fetches
+The `Update encrypted health dashboard` workflow runs daily at 08:45
+Asia/Shanghai (scheduled early to allow for GitHub's scheduler delay) and can
+also be run manually from the Actions tab. It fetches
 Xiaomi Health data, re-encrypts it locally with a build-generated key, and
 commits only the resulting ciphertext (`index.html`). The page auto-unlocks.
 
