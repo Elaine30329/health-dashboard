@@ -2,8 +2,9 @@ name: Update encrypted health dashboard
 
 on:
   schedule:
-    # 09:00 Asia/Shanghai
-    - cron: "0 1 * * *"
+    # 08:45 Asia/Shanghai; GitHub's scheduler can delay runs, so leave a
+    # buffer before the user's expected 09:00 update.
+    - cron: "45 0 * * *"
   workflow_dispatch:
 
 permissions:
