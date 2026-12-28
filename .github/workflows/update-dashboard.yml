@@ -5,10 +5,14 @@ on:
     # 08:45 Asia/Shanghai; GitHub's scheduler can delay runs, so leave a
     # buffer before the user's expected 09:00 update.
     - cron: "45 0 * * *"
+    # 09:20 backup. The guard below skips it if today's index was already
+    # updated after 08:30, which covers a successful primary run.
+    - cron: "20 1 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: update-health-dashboard
@@ -21,8 +25,37 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check whether today's scheduled update already ran
+        id: guard
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime
+          import subprocess
+
+          event_name = "${{ github.event_name }}"
+          if event_name != "schedule":
+              print("skip=false")
+          else:
+              result = subprocess.run(
+                  ["git", "log", "-1", "--format=%ct", "--", "index.html"],
+                  check=False, capture_output=True, text=True,
+              )
+              timestamp = result.stdout.strip()
+              if not timestamp:
+                  print("skip=false")
+              else:
+                  timezone = datetime.timezone(datetime.timedelta(hours=8))
+                  last_update = datetime.datetime.fromtimestamp(int(timestamp), timezone)
+                  now = datetime.datetime.now(timezone)
+                  cutoff = now.replace(hour=8, minute=30, second=0, microsecond=0)
+                  print("skip=" + ("true" if last_update >= cutoff else "false"))
+          PY
 
       - name: Set up Python
+        if: steps.guard.outputs.skip != 'true'
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -30,11 +63,13 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
 
       - name: Install Python dependencies
+        if: steps.guard.outputs.skip != 'true'
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r scripts/requirements.txt
 
       - name: Restore private credentials and avatars
+        if: steps.guard.outputs.skip != 'true'
         env:
           TOKEN_JSON: ${{ secrets.MI_FITNESS_TOKEN }}
           AVATAR_SELF_B64: ${{ secrets.AVATAR_SELF_B64 }}
@@ -49,16 +84,18 @@ jobs:
             avatars/self.webp avatars/relative.webp
 
       - name: Fetch both people's health data
+        if: steps.guard.outputs.skip != 'true'
         env:
           MI_FITNESS_TOKEN: ${{ runner.temp }}/mi_fitness_token.json
           SELF_NAME: ${{ secrets.SELF_NAME }}
           RELATIVE_NAME: ${{ secrets.RELATIVE_NAME }}
         run: |
-          python scripts/mi_health.py fetch-both --days 30 --quiet \
+          python scripts/mi_health.py fetch-both --days 90 --quiet \
             --self-name "$SELF_NAME" --relative-name "$RELATIVE_NAME" \
             --json exports/health_both.json
 
       - name: Build the encrypted dashboard
+        if: steps.guard.outputs.skip != 'true'
         run: |
           python scripts/build_dashboard.py \
             --data exports/health_both.json \
@@ -67,13 +104,39 @@ jobs:
             --avatar-dir avatars
 
       - name: Commit and push if changed
+        if: steps.guard.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add index.html version.json
           if git diff --cached --quiet; then
             echo "No encrypted dashboard changes to publish."
           else
             git commit -m "Update encrypted health dashboard $(date -u '+%Y-%m-%d %H:%M UTC')"
             git push
+          fi
+
+      - name: Open or update failure issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1 \
+            --search "健康看板自动更新失败 in:title" --json number --jq '.[0].number // empty')
+          body="自动更新失败。运行记录：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "健康看板自动更新失败" --body "$body"
+          fi
+
+      - name: Close recovered failure issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1 \
+            --search "健康看板自动更新失败 in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$issue" ]; then
+            gh issue close "$issue" --repo "$GITHUB_REPOSITORY" --comment "自动更新已恢复。"
           fi

@@ -32,6 +32,7 @@
     --light: #c3b7ff;
     --rem: #72d7d9;
     --awake: #ffd166;
+    --unclassified: #a9b4c2;
     --shadow: 0 18px 46px rgba(255, 154, 190, .15);
     --mascot-bg: linear-gradient(135deg, #ffe7f1, #e9e2ff);
     --deco-heart: rgba(255, 155, 190, .18);
@@ -63,6 +64,7 @@
       --light: #d1c7ff;
       --rem: #86e3e4;
       --awake: #ffd982;
+      --unclassified: #aab7c7;
       --shadow: 0 18px 50px rgba(0, 0, 0, .28);
       --mascot-bg: linear-gradient(135deg, #4a2a4e, #3a2a58);
       --deco-heart: rgba(255, 155, 190, .12);
@@ -364,6 +366,12 @@
     flex-wrap: wrap;
     padding: 8px 0 4px;
   }
+  .stage-continuity {
+    margin: 4px 2px 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
   .donut {
     width: 164px;
     height: 164px;
@@ -554,6 +562,7 @@
     --light: #cbbcf0;
     --rem: #8bccd2;
     --awake: #f0c36a;
+    --unclassified: #b5aeb8;
     --highlight: #f3c95d;
     --mint: #a9c7a2;
     --shadow: 4px 5px 0 rgba(63, 58, 59, .11);
@@ -577,6 +586,7 @@
     --light: #c9baf0;
     --rem: #8fcbd2;
     --awake: #f1c46c;
+    --unclassified: #a9b7c7;
     --shadow: 4px 5px 0 rgba(60, 80, 105, .12);
   }
 
@@ -598,6 +608,7 @@
     --light: #c7b7f0;
     --rem: #8fcbd2;
     --awake: #f2c56a;
+    --unclassified: #c2b29f;
     --shadow: 4px 5px 0 rgba(105, 80, 40, .13);
   }
 
@@ -995,6 +1006,7 @@
           <p class="meta" id="metaText"></p>
         </div>
       </div>
+      <button type="button" class="ghost" id="refreshButton">刷新</button>
     </header>
 
     <div class="toolbar">
@@ -1003,6 +1015,7 @@
         <button type="button" class="range-btn" data-days="7">7 天</button>
         <button type="button" class="range-btn" data-days="14">14 天</button>
         <button type="button" class="range-btn active" data-days="30">30 天</button>
+        <button type="button" class="range-btn" data-days="90">90 天</button>
       </div>
     </div>
 
@@ -1034,6 +1047,7 @@
         <div class="donut" id="sleepDonut"><div class="donut-hole" id="donutCenter"></div></div>
         <div class="legend" id="sleepLegend"></div>
       </div>
+      <p class="stage-continuity" id="stageContinuity"></p>
     </section>
 
     <section class="panel">
@@ -1043,7 +1057,7 @@
 
     <footer class="footer">
       <p id="dataQuality"></p>
-      <p>睡眠按醒来日期归属；所有时间均为北京时间。数据为发布时的静态快照。</p>
+      <p>睡眠按醒来日期归属；所有时间均为北京时间。数据为发布时的快照，页面会定时检查新版本。</p>
       <p class="footer-love">❄ 冬天也要暖乎乎</p>
     </footer>
   </div>
@@ -1059,6 +1073,8 @@
   let DATA = null;
   let rangeDays = 30;
   let personId = "";
+  let versionCheckBusy = false;
+  const RANGE_OPTIONS = [7, 14, 30, 90];
 
   try {
     PAYLOAD = JSON.parse($("encrypted-data").textContent.trim());
@@ -1190,6 +1206,7 @@
         sessionStorage.removeItem("mihealth-pass");
         if (location.hash) history.replaceState(null, "", location.pathname + location.search);
       } catch (error) { /* ignore */ }
+      restoreViewState();
       const data = await decryptWithPassphrase(PAYLOAD.auto);
       DATA = normalizeData(data);
       if (!Array.isArray(DATA.people) || !DATA.people.length) {
@@ -1199,7 +1216,9 @@
         personId = DATA.people[0].id;
       }
       const maxDays = Math.max(...DATA.people.map((person) => person.days.length), 0);
-      rangeDays = maxDays >= 30 ? 30 : maxDays >= 14 ? 14 : 7;
+      if (!RANGE_OPTIONS.includes(rangeDays) || rangeDays > maxDays) {
+        rangeDays = maxDays >= 30 ? 30 : maxDays >= 14 ? 14 : 7;
+      }
       render();
       $("app").hidden = false;
     } catch (error) {
@@ -1509,9 +1528,9 @@
   }
 
   function renderStages(selected) {
-    const staged = selected.filter((entry) => {
+    const sleepNights = selected.filter((entry) => entry.sleep);
+    const staged = sleepNights.filter((entry) => {
       const sleep = entry.sleep;
-      if (!sleep) return false;
       return (sleep.deep_minutes || 0) + (sleep.light_minutes || 0) +
         (sleep.rem_minutes || 0) + (sleep.awake_minutes || 0) > 0;
     });
@@ -1521,13 +1540,45 @@
       { key: "light_minutes", label: "浅睡", color: "var(--light)" },
       { key: "rem_minutes", label: "REM", color: "var(--rem)" },
       { key: "awake_minutes", label: "清醒", color: "var(--awake)" },
+      { key: "unclassified", label: "未分期", color: "var(--unclassified)" },
     ].map((stage) => ({
       ...stage,
-      total: staged.reduce((sum, entry) => sum + (entry.sleep?.[stage.key] || 0), 0),
+      total: staged.reduce((sum, entry) => {
+        if (stage.key === "unclassified") {
+          return sum + sleepUnclassifiedMinutes(entry.sleep);
+        }
+        return sum + (entry.sleep?.[stage.key] || 0);
+      }, 0),
     }));
     const grandTotal = stages.reduce((sum, stage) => sum + stage.total, 0);
-    const sleepDays = selected.filter((entry) => entry.sleep).length;
+    const sleepDays = sleepNights.length;
     const unstaged = sleepDays - staged.length;
+
+    const multiNights = sleepNights.filter((entry) => sleepSessions(entry.sleep).length > 1);
+    const gaps = [];
+    multiNights.forEach((entry) => {
+      const sessions = sleepSessions(entry.sleep);
+      for (let index = 1; index < sessions.length; index += 1) {
+        const previousWake = Date.parse(sessions[index - 1].wake_up_time);
+        const nextBed = Date.parse(sessions[index].bedtime);
+        if (Number.isFinite(previousWake) && Number.isFinite(nextBed) && nextBed > previousWake) {
+          gaps.push((nextBed - previousWake) / 60000);
+        }
+      }
+    });
+    const averageGap = gaps.length ? mean(gaps) : null;
+    const unclassifiedTotal = sleepNights.reduce(
+      (sum, entry) => sum + sleepUnclassifiedMinutes(entry.sleep), 0
+    );
+    const continuity = [];
+    if (!sleepNights.length) {
+      continuity.push("所选范围没有睡眠记录");
+    } else {
+      continuity.push(`多段/小睡 ${multiNights.length} 天`);
+      if (averageGap !== null) continuity.push(`平均段间间隔 ${fmtDuration(averageGap)}`);
+      if (unclassifiedTotal > 0) continuity.push(`未分期合计 ${fmtDuration(unclassifiedTotal)}`);
+    }
+    $("stageContinuity").textContent = continuity.join(" · ");
 
     $("stageNote").textContent = staged.length
       ? `${staged.length} 晚有分期${unstaged > 0 ? `，${unstaged} 晚未分级` : ""}`
@@ -1572,6 +1623,9 @@
         fmtSleepRange(session.bedtime, session.wake_up_time)
       );
       const unclassified = sleepUnclassifiedMinutes(sleep);
+      const latestInDay = hr && hr.latest_bpm && hr.latest_at &&
+        String(hr.latest_at).slice(0, 10) === entry.date &&
+        Date.parse(hr.latest_at) <= Date.now();
       const detailBoxes = [
         {
           title: "步数",
@@ -1588,7 +1642,7 @@
             ${kv("均值", hr && hr.avg_bpm !== null ? fmtInt(hr.avg_bpm) + " bpm" : "—")}
             ${kv("静息", hr && hr.resting_bpm !== null ? fmtInt(hr.resting_bpm) + " bpm" : "—")}
             ${kv("最高 / 最低", hr ? `${hr.max_bpm ?? "—"} / ${hr.min_bpm ?? "—"} bpm` : "—")}
-            ${kv("最近一次", hr && hr.latest_bpm ? `${hr.latest_bpm} bpm · ${fmtIso(hr.latest_at)}` : "—")}
+            ${latestInDay ? kv("最近一次", `${hr.latest_bpm} bpm · ${fmtIso(hr.latest_at)}`) : ""}
           `,
         },
         {
@@ -1656,6 +1710,46 @@
   function selectedDaysFor(person) {
     const allDays = sortedDays(person);
     return allDays.slice(-Math.min(rangeDays, allDays.length));
+  }
+
+  function saveViewState() {
+    try {
+      sessionStorage.setItem("mihealth-view", JSON.stringify({ rangeDays, personId }));
+    } catch (error) { /* ignore */ }
+  }
+
+  function restoreViewState() {
+    try {
+      const state = JSON.parse(sessionStorage.getItem("mihealth-view") || "null");
+      if (!state) return;
+      if (RANGE_OPTIONS.includes(Number(state.rangeDays))) {
+        rangeDays = Number(state.rangeDays);
+      }
+      if (typeof state.personId === "string" && state.personId) {
+        personId = state.personId;
+      }
+    } catch (error) { /* ignore */ }
+  }
+
+  function reloadFresh() {
+    const url = new URL(location.href);
+    url.searchParams.set("t", String(Date.now()));
+    url.hash = "";
+    location.replace(url.toString());
+  }
+
+  function checkForNewVersion() {
+    if (!DATA || !window.fetch || document.visibilityState === "hidden" || versionCheckBusy) return;
+    versionCheckBusy = true;
+    fetch(`version.json?t=${Date.now()}`, { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((version) => {
+        if (version && version.generated_at && version.generated_at !== DATA.generated_at) {
+          reloadFresh();
+        }
+      })
+      .catch(() => {})
+      .finally(() => { versionCheckBusy = false; });
   }
 
   function renderPeopleCards() {
@@ -1760,9 +1854,11 @@
   }
 
   function bind() {
+    $("refreshButton").addEventListener("click", reloadFresh);
     document.querySelectorAll(".range-btn").forEach((button) => {
       button.addEventListener("click", () => {
         rangeDays = Number(button.dataset.days);
+        saveViewState();
         render();
       });
     });
@@ -1771,7 +1867,15 @@
       const target = event.target.closest ? event.target.closest("[data-person-id]") : null;
       if (!target) return;
       personId = target.dataset.personId;
+      saveViewState();
       render();
+    });
+  }
+
+  if (window.fetch) {
+    setInterval(checkForNewVersion, 10 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForNewVersion();
     });
   }
 

@@ -387,13 +387,25 @@ def _steps_dict(data: Any) -> dict[str, Any]:
 
 
 def _heart_rate_dict(data: Any) -> dict[str, Any]:
+    latest = getattr(data, "latest_hr", None)
+    latest_day = beijing_date(latest.time) if latest and latest.time else None
+    data_day = beijing_date(getattr(data, "time", None))
+    now = datetime.now(BEIJING).timestamp()
+    valid_latest = (
+        latest is not None
+        and latest_day is not None
+        and latest_day == data_day
+        and latest.time <= now + 300
+    )
     return {
         "avg_bpm": data.avg_hr or None,
         "resting_bpm": data.avg_rhr or None,
         "max_bpm": data.max_hr or None,
         "min_bpm": data.min_hr or None,
-        "latest_bpm": data.latest_hr.bpm if data.latest_hr and data.latest_hr.bpm else None,
-        "latest_at": local_iso(data.latest_hr.time) if data.latest_hr else None,
+        # latest_hr 经常落在日报窗口的次日凌晨，偶尔还会是未来时间；
+        # 这两种都不能作为“当天最近一次”展示。
+        "latest_bpm": latest.bpm if latest and latest.bpm and valid_latest else None,
+        "latest_at": local_iso(latest.time) if valid_latest else None,
     }
 
 

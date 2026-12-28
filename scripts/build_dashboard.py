@@ -179,6 +179,17 @@ def main(argv: list[str] | None = None) -> int:
     args.out.write_text(html, encoding="utf-8")
     os.chmod(args.out, 0o644)
 
+    # 页面定时检查这个明文小文件；只有时间戳变化时才重新加载。
+    version = {
+        "version": 1,
+        "generated_at": data.get("generated_at"),
+        "range": data.get("range") or {},
+    }
+    (args.out.parent / "version.json").write_text(
+        json.dumps(version, ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+
     # GitHub Pages 辅助文件
     (args.out.parent / ".nojekyll").write_text("", encoding="utf-8")
     (args.out.parent / "robots.txt").write_text(
